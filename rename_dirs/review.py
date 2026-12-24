@@ -95,25 +95,46 @@ def choose(screen, rows):
         put(h-4, 2, src.name, bold)
         put(h-3, 2, "→ " + dst.name, green if cursor in selected else muted)
         if confirming:
-            put(h-2, 2, f"Rename {count} of {total} files? Links may break.", amber | bold)
-            put(h-1, 2, "y  Confirm    n  Back    q  Cancel", bold)
+            width_box = min(56, w - 4)
+            left, start = (w - width_box) // 2, (h - 9) // 2
+            middle = left + width_box // 2
+            edge = "─" * (width_box - 2)
+            put(start, left, "╭" + edge + "╮", blue)
+            for line in range(1, 8):
+                put(start + line, left, "│" + " " * (width_box - 2) + "│", blue)
+            put(start + 8, left, "╰" + edge + "╯", blue)
+            title = f"Rename {count} of {total} files?" if total > 1 else "Rename this file?"
+            put(start + 1, middle - len(title) // 2, title, bold)
+            put(start + 3, middle - 16, "Links may break. No undo history.", amber)
+            highlight = curses.A_REVERSE | bold
+            put(start + 5, middle - 14, "  Go Back  ", blue if approve else blue | highlight)
+            put(start + 5, middle + 3, "  Confirm  ", green | highlight if approve else green)
+            put(start + 7, middle - 18, "← → Choose   Enter Select   Esc Back", bold)
         else:
             put(h-2, 2, "↑↓ Move   Space Toggle   a All   n None", bold)
-            action = "Approve all" if count == total else f"Approve {count}"
+            action = f"Review {count} selected"
             put(h-1, 2, f"Enter {action}   q Cancel" if count else "Select files to continue   q Cancel", blue | bold)
         key = screen.getch()
+        enter = key in (10, 13, curses.KEY_ENTER)
         if key == ord("q"):
             return []
         if confirming:
-            if key == ord("y"):
+            if key == ord("y") or (enter and approve):
                 return [row for i, row in enumerate(rows) if i in selected]
-            if key in (27, ord("n")):
+            if enter or key in (27, ord("n")):
                 confirming = False
+            elif key in (curses.KEY_LEFT, curses.KEY_UP):
+                approve = False
+            elif key in (curses.KEY_RIGHT, curses.KEY_DOWN):
+                approve = True
+            elif key in (9, curses.KEY_BTAB):
+                approve = not approve
             continue
         if key == 27:
             return []
-        if key in (10, 13, curses.KEY_ENTER) and selected:
+        if enter and selected:
             confirming = True
+            approve = False
         elif key == ord(" "):
             selected.symmetric_difference_update([cursor])
         elif key == ord("a"):
