@@ -4,6 +4,8 @@ Preview cleaner filenames. Skip the ones you want to keep. Confirm once.
 
 ![Two files unchecked, ten renamed in a terminal review](docs/demo.gif)
 
+*Demo from 3.1.1. The confirmation dialog is now centered.*
+
 ## Install
 
 macOS or Linux · Python 3.9+ with curses
@@ -46,9 +48,10 @@ rename-dirs review ~/Downloads
 
 ![Book List and Hackathon Demo skipped](docs/review.png)
 
-**Enter** review count · **y** rename · **n** go back · **q** cancel
+**Enter** opens the confirmation dialog with **Go Back** selected.
+Press **→** then **Enter** to confirm, or **Esc** to keep editing.
 
-![Confirm ten of twelve renames](docs/confirm.png)
+**Tab** switches buttons · **y** confirms immediately · **n** goes back · **q** quits
 
 All rows start checked, including those offscreen. Renaming can break links. No undo log.
 
