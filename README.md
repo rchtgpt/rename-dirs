@@ -1,47 +1,71 @@
-# Rename Dirs
+# rename-dirs
 
-A python script to rename multiple directories in a uniform format.
+Preview cleaner filenames. Skip the ones you want to keep. Confirm once.
 
-## Why?
+![Two files unchecked, ten renamed in a terminal review](docs/demo.gif)
 
-I like to keep my PC's folder structure neat and uniform but, during intense hackathons, i mess up my project's folder name format. And so, automating the renaming process made my life a little easier.
+## Install
 
-## Format Options
+macOS or Linux · Python 3.9+ with curses
 
-* `Example File.txt`
-
-* `Example-File.txt`
-
-* `Example-file.txt`
-
-* `Example_File.txt`
-
-* `example file.txt`
-
-* `example-file.txt`
-
-* `example_file.txt`
-
-## Installation
-
-```bash
-pip install rename-dirs
+```sh
+pipx install git+https://github.com/rchtgpt/rename-dirs.git
+rename-dirs review ~/Downloads
 ```
 
-## Example
+<details>
+<summary>Homebrew, PyPI and running from source</summary>
 
-* After installing, run `rename-dirs`
-* Enter directory path:
-<img width="706" alt="screenshot_enter_dir_path" src="https://user-images.githubusercontent.com/44428198/120315775-53e41080-c2fa-11eb-8bdb-fbcfc813485f.png">
+Homebrew after the first tap release
 
-* Choose file name format:
-<img width="706" alt="screenshot_file_name_format" src="https://user-images.githubusercontent.com/44428198/120316283-e08ece80-c2fa-11eb-8a7a-42976e163db7.png">
+```sh
+brew tap rchtgpt/rename-dirs https://github.com/rchtgpt/rename-dirs.git
+brew install rchtgpt/rename-dirs/rename-dirs
+```
 
-* Enter Y/n for each file/folder:
-<img width="762" alt="screenshot_yes_no_file" src="https://user-images.githubusercontent.com/44428198/120315094-9822e100-c2f9-11eb-9472-008185b6606a.png">
+PyPI once version 3.1.1 is available
 
-* Initial folder structure:
-<img width="785" alt="screenshot_final_folder_structure" src="https://user-images.githubusercontent.com/44428198/120315101-99eca480-c2f9-11eb-9146-cb496141d7bd.png">
+```sh
+pipx install 'rename-dirs>=3.1.1'
+```
 
-* Final folder structure:
-<img width="741" alt="screenshot_initial_folder_structure" src="https://user-images.githubusercontent.com/44428198/120315073-93f6c380-c2f9-11eb-8c60-f81ba8567632.png">
+From a checkout without installing
+
+```sh
+python3 -m rename_dirs review ~/Downloads
+```
+
+</details>
+
+## Review
+
+**↑ ↓** move · **Space** skip or restore · **a** select all · **n** clear
+
+![Book List and Hackathon Demo skipped](docs/review.png)
+
+**Enter** review count · **y** rename · **n** go back · **q** cancel
+
+![Confirm ten of twelve renames](docs/confirm.png)
+
+All rows start checked, including those offscreen. Renaming can break links. No undo log.
+
+<details>
+<summary>Examples and exclusions</summary>
+
+```sh
+rename-dirs scan ~/Desktop           # preview only
+rename-dirs review ~/Downloads --style 7
+rename-dirs review ~/Documents --plain
+rename-dirs enable                  # hourly reminders on macOS
+rename-dirs disable                 # before uninstalling
+```
+
+With no arguments, an interactive terminal opens your home folder for review.
+Only eligible documents and images unchanged for an hour appear.
+Hidden folders, common project folders, links and conflicting targets are skipped.
+Use an empty `.rename-dirs-ignore` file to exclude a folder.
+Reminders store hashes locally and never rename files.
+
+</details>
+
+[MIT](LICENSE) · [Rachit Gupta](https://github.com/rchtgpt)

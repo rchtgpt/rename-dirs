@@ -1,0 +1,3 @@
+include LICENSE
+include test_rename.py
+recursive-include docs *.png *.gif
