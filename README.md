@@ -1,36 +1,64 @@
 # rename-dirs
 
-Preview cleaner filenames. Skip the ones you want to keep. Confirm once.
+**A cleaner Downloads folder, one batch at a time.**  
+macOS · Linux · Python 3.9+ · [MIT](LICENSE)
 
-![Two files unchecked, ten renamed in a terminal review](docs/demo.gif)
-
-*Demo from 3.1.1. The confirmation dialog is now centered.*
-
-## Install
-
-macOS or Linux · Python 3.9+ with curses
+![Review a batch, skip two files, try the confirmation controls and open keyboard help](docs/walkthrough.gif)
 
 ```sh
 pipx install rename-dirs
 ```
 
+```sh
+rename-dirs review ~/Downloads
+```
+
+> The screens below show the GitHub build. For the new layout and **?** shortcuts, install with `pipx install git+https://github.com/rchtgpt/rename-dirs.git`.
+
+## Choose what changes
+
+| **a** Select all | **Space** Keep a name |
+| --- | --- |
+| ![All ten files selected](docs/selection.png) | ![Boarding Pass excluded](docs/skip.png) |
+| **↑ ↓** Review the batch | **?** Keyboard shortcuts |
+| ![Eight selected and two skipped](docs/batch.png) | ![Keyboard help](docs/keys.png) |
+
+## Confirm once
+
+| **Enter** Review · **Esc** Back | **→** then **Enter** Rename |
+| --- | --- |
+| ![Go Back selected by default](docs/back.png) | ![Confirm selected for eight files](docs/approve.png) |
+
+All files start selected, including offscreen rows. Renaming can break links. No undo history.
+
+## Pick a style
+
+| `--style 7` · snake_case | `--style 2` · Title-Case |
+| --- | --- |
+| ![Underscore-separated names](docs/snake.png) | ![Capitalized hyphenated names](docs/title.png) |
+
+<details>
+<summary>Preview, reminders and exclusions</summary>
+
+```sh
+rename-dirs scan ~/Desktop
+rename-dirs review ~/Downloads --style 7
+rename-dirs review ~/Documents --plain
+rename-dirs enable     # hourly reminders on macOS
+rename-dirs disable    # before uninstalling
+```
+
+By default, review looks for documents and images unchanged for an hour. It skips common project folders, hidden folders, links and conflicting names. Add an empty `.rename-dirs-ignore` to exclude a folder. Reminders never rename files.
+
+</details>
+
 <details>
 <summary>Homebrew and source installs</summary>
-
-Homebrew
 
 ```sh
 brew tap rchtgpt/rename-dirs https://github.com/rchtgpt/rename-dirs.git
 brew install rchtgpt/rename-dirs/rename-dirs
 ```
-
-Latest code from GitHub
-
-```sh
-pipx install git+https://github.com/rchtgpt/rename-dirs.git
-```
-
-From a checkout without installing
 
 ```sh
 python3 -m rename_dirs review ~/Downloads
@@ -38,40 +66,4 @@ python3 -m rename_dirs review ~/Downloads
 
 </details>
 
-## Review
-
-```sh
-rename-dirs review ~/Downloads
-```
-
-**↑ ↓** move · **Space** skip or restore · **a** select all · **n** clear
-
-![Book List and Hackathon Demo skipped](docs/review.png)
-
-**Enter** opens the confirmation dialog with **Go Back** selected.
-Press **→** then **Enter** to confirm, or **Esc** to keep editing.
-
-**Tab** switches buttons · **y** confirms immediately · **n** goes back · **q** quits
-
-All rows start checked, including those offscreen. Renaming can break links. No undo log.
-
-<details>
-<summary>Examples and exclusions</summary>
-
-```sh
-rename-dirs scan ~/Desktop           # preview only
-rename-dirs review ~/Downloads --style 7
-rename-dirs review ~/Documents --plain
-rename-dirs enable                  # hourly reminders on macOS
-rename-dirs disable                 # before uninstalling
-```
-
-With no arguments, an interactive terminal opens your home folder for review.
-Only eligible documents and images unchanged for an hour appear.
-Hidden folders, common project folders, links and conflicting targets are skipped.
-Use an empty `.rename-dirs-ignore` file to exclude a folder.
-Reminders store hashes locally and never rename files.
-
-</details>
-
-[MIT](LICENSE) · [Rachit Gupta](https://github.com/rchtgpt)
+[PyPI](https://pypi.org/project/rename-dirs/) · [Rachit Gupta](https://github.com/rchtgpt)

@@ -154,3 +154,10 @@ class Tests(unittest.TestCase):
         self.assertEqual(stale.read_text(), "changed")
         self.assertEqual(target.read_text(), "existing")
         self.assertTrue(conflict.exists())
+
+    def test_help_preserves_batch_and_ignores_edits(self):
+        (self.home / "Second File.txt").touch()
+        rows = self.rows()
+        self.assertEqual(self.pick(" ?a n y?\n\t\n", rows), rows[1:])
+        self.assertEqual(self.pick("?\nq", rows), [])
+        self.assertEqual(self.pick("", []), [])
