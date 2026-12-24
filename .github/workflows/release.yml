@@ -5,6 +5,11 @@ on:
     tags: ['v*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Existing release tag to test and publish (leave empty for tests only)'
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -13,13 +18,14 @@ jobs:
   test:
     strategy:
       matrix:
-        os: [macos-15, ubuntu-latest]
+        os: [macos-latest, ubuntu-latest]
         python: ['3.10', '3.13']
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          ref: ${{ inputs.release_tag && format('refs/tags/{0}', inputs.release_tag) || github.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
@@ -34,6 +40,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          ref: ${{ inputs.release_tag && format('refs/tags/{0}', inputs.release_tag) || github.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
@@ -41,10 +48,12 @@ jobs:
       - run: python -m build
       - run: python -m twine check --strict dist/*
       - name: Check release tag against wheel metadata
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/') || inputs.release_tag
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
         run: |
           python -m pip install dist/*.whl
-          test "v$(python -c 'from importlib.metadata import version; print(version("rename-dirs"))')" = "$GITHUB_REF_NAME"
+          test "v$(python -c 'from importlib.metadata import version; print(version("rename-dirs"))')" = "$RELEASE_TAG"
       - uses: actions/upload-artifact@v4
         with:
           name: packages
@@ -53,7 +62,7 @@ jobs:
 
   publish:
     needs: build
-    if: github.repository == 'rchtgpt/rename-dirs' && startsWith(github.ref, 'refs/tags/v') && github.event_name != 'pull_request'
+    if: github.repository == 'rchtgpt/rename-dirs' && (startsWith(github.ref, 'refs/tags/v') || (github.ref == 'refs/heads/master' && startsWith(inputs.release_tag, 'v')))
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
