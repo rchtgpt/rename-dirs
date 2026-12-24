@@ -100,7 +100,7 @@ class Tests(unittest.TestCase):
         from unittest.mock import Mock
         screen = Mock()
         screen.getmaxyx.return_value = (14, 70)
-        screen.getch.side_effect = map(ord, keys)
+        screen.getch.side_effect = map(ord, keys) if isinstance(keys, str) else iter(keys)
         with patch("rename_dirs.review.palette", return_value=(0, 0, 0, 0)):
             return choose(screen, rows)
 
@@ -110,6 +110,23 @@ class Tests(unittest.TestCase):
         self.assertEqual(self.pick("\n\nq", rows), [])
         self.assertEqual(self.pick("n\nyq", rows), [])
         self.assertTrue(self.src.exists())
+
+    def test_dialog_navigation(self):
+        import curses
+        rows = self.rows()
+        enter = curses.KEY_ENTER
+        right = curses.KEY_RIGHT
+        left = curses.KEY_LEFT
+        self.assertEqual(self.pick([enter, right, enter], rows), rows)
+        self.assertEqual(self.pick([13, right, left, 13, ord("y"), ord("q")], rows), [])
+        self.assertEqual(self.pick([10, right, 27, 10, 10, ord("y"), ord("q")], rows), [])
+        self.assertEqual(self.pick("\n\ty", rows), rows)
+        self.assertEqual(self.pick("\n\t\n", rows), rows)
+
+    def test_dialog_preserves_selection(self):
+        (self.home / "Second File.txt").touch()
+        rows = self.rows()
+        self.assertEqual(self.pick(" \n\nj\n\t\n", rows), rows[1:])
 
     def test_scroll_and_skip(self):
         for i in range(12):
