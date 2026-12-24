@@ -9,24 +9,23 @@ Preview cleaner filenames. Skip the ones you want to keep. Confirm once.
 macOS or Linux · Python 3.9+ with curses
 
 ```sh
-pipx install git+https://github.com/rchtgpt/rename-dirs.git
-rename-dirs review ~/Downloads
+pipx install rename-dirs
 ```
 
 <details>
-<summary>Homebrew, PyPI and running from source</summary>
+<summary>Homebrew and source installs</summary>
 
-Homebrew after the first tap release
+Homebrew
 
 ```sh
 brew tap rchtgpt/rename-dirs https://github.com/rchtgpt/rename-dirs.git
 brew install rchtgpt/rename-dirs/rename-dirs
 ```
 
-PyPI once version 3.1.1 is available
+Latest code from GitHub
 
 ```sh
-pipx install 'rename-dirs>=3.1.1'
+pipx install git+https://github.com/rchtgpt/rename-dirs.git
 ```
 
 From a checkout without installing
@@ -38,6 +37,10 @@ python3 -m rename_dirs review ~/Downloads
 </details>
 
 ## Review
+
+```sh
+rename-dirs review ~/Downloads
+```
 
 **↑ ↓** move · **Space** skip or restore · **a** select all · **n** clear
 
